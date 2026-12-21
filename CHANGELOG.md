@@ -5,6 +5,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.5.5] - 2026-12-21
+
+### Fixed
+- The start plate did not say who the deal would seat (it should read "You and three computer players"). The line was
+  created empty and then sized to its text (`KitText.Fit`), and TextMeshPro has no preferred size for an empty string:
+  the box collapsed to two pixels, so the names set from the lobby a moment later were never drawn (the kit's boxes
+  clip rather than overflow). A box fitted while it is still empty now keeps the height it was made with, and the
+  players line is refitted whenever the names change, so a crew table's longer list of names wraps onto a second line.
+  Found while checking the table against the game's 1.1.1 update; nothing else of the table was affected.
+
+### Changed
+- Checked against the game's 1.1.1 update (built 2026-12-19, installed 2026-12-21). Unity 6000.6.0f1 and IL2CPP
+  metadata v108 are unchanged, so the loader and the interop assemblies needed nothing; the lounge prefab, the chess
+  table and chairs, the spot order and every hook the table uses (`MoonGameLounge.Awake`, `MoonChessTable.Awake`,
+  `Update`, `SeatsChanged`, `LocalSat`, `ViewFrom`, `MoonLoungePlayer.Show`'s "Play chess", `MoonOneShot.Configure`,
+  `MoonWorkshopKit.Text`/`Plate`/`Button`, `MoonSteamLobby.members`) are the same, and `MoonCrewSession` still reads
+  Steam Networking Messages channels 0-2 only, leaving channel 3 to crew play. The update adds a first-run
+  employment-contract screen (`MoonNewHire`), a runtime text legibility pass (`MoonLegible`) and a *Chat voice*
+  slider; the dev loop now waits for the contract to be signed (or declined) before the main menu is reachable.
+  Details in `docs/reverse-engineering.md`.
+- `scripts/RvaDump`'s `annotate` now also decodes the `uRam…`/`0x…` data spellings that Ghidra prints from an
+  unanalysed (`-noanalysis`) import, so a new game patch can be decompiled in a minute or two instead of a 20-minute
+  analysis pass.
+
 ## [0.1.5.4] - 2026-10-26
 
 ### Fixed
