@@ -25,6 +25,9 @@ internal sealed class MahjongHud : IDisposable
     private const float StartHeight = 400f;
     private const float StartMargin = 44f;
     private const float ChoiceWidth = 302f;
+    // The players line is made before anyone is known to play, then filled in from the lobby: its box is kept this
+    // tall (KitText.Fit) and refitted to the names whenever they change, so it can wrap onto a second line.
+    private const float PlayersHeight = 30f;
 
     private readonly MoonWorkshopKit kit = new();
     private readonly RectTransform stage;
@@ -57,8 +60,8 @@ internal sealed class MahjongHud : IDisposable
 
         startPlate = kit.Plate(stage, "Mahjong start", (MoonWorkshopKit.FrameW - StartWidth) / 2f, 300f, StartWidth, StartHeight, true, true);
         KitText.Fit(kit.Text(startPlate, "Riichi Mahjong", StartMargin, 30f, StartWidth - 2 * StartMargin, 52f, 40f, MoonWorkshopKit.Orange, kit.head));
-        playersText = kit.Text(startPlate, "", StartMargin, 86f, StartWidth - 2 * StartMargin, 30f, 22f, MoonWorkshopKit.Soft);
-        KitText.Fit(playersText);
+        playersText = kit.Text(startPlate, "", StartMargin, 86f, StartWidth - 2 * StartMargin, PlayersHeight, 22f, MoonWorkshopKit.Soft);
+        KitText.Fit(playersText, PlayersHeight);
         KitText.Fit(kit.Text(startPlate, "Game length", StartMargin, 142f, StartWidth - 2 * StartMargin, 26f, 18f, MoonWorkshopKit.Soft, kit.head));
         eastOnly = kit.Button(startPlate, GameLengths.Name(GameLength.EastOnly), "", StartMargin, 178f, ChoiceWidth, ButtonHeight,
             (Il2CppSystem.Action)(Action)(() => Callbacks.ChooseLength?.Invoke(GameLength.EastOnly)), false);
@@ -164,6 +167,7 @@ internal sealed class MahjongHud : IDisposable
             return;
         shownLobby = lobby;
         playersText.text = lobby.Players;
+        KitText.Fit(playersText, PlayersHeight);
         MoonWorkshopKit.SetButton(eastOnly, GameLengths.Name(GameLength.EastOnly), lobby.Length == GameLength.EastOnly);
         MoonWorkshopKit.SetButton(eastSouth, GameLengths.Name(GameLength.EastSouth), lobby.Length == GameLength.EastSouth);
         MoonWorkshopKit.SetButton(dealButton, lobby.IsHost ? "Deal" : lobby.Waiting, lobby.IsHost);

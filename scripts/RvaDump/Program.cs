@@ -45,7 +45,8 @@ return 0;
 static int Annotate(string binaryPath, string metadataPath, string unityVersion, string directory)
 {
     var context = LibCpp2IlMain.LoadFromFileAsContext(binaryPath, metadataPath, UnityVersion.Parse(unityVersion));
-    var dataRef = new Regex(@"DAT_(18[0-9a-f]{7})\b");
+    // Analysed projects name data addresses DAT_<va>; the quick (unanalysed) import prints uRam<va> or 0x<va>.
+    var dataRef = new Regex(@"(?:DAT_|uRam0*|0x)(18[0-9a-f]{7})\b");
     var cache = new Dictionary<ulong, string?>();
     var files = 0;
     var resolved = 0;

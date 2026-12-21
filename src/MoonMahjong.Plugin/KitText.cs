@@ -10,7 +10,12 @@ internal static class KitText
     public static TMP_Text Fit(TMP_Text text, float minimumHeight = 0f)
     {
         var rect = text.rectTransform;
-        var height = text.GetPreferredValues(text.text, rect.sizeDelta.x, 0f).y;
+        // TextMeshPro has no preferred size for an empty string (it answers 0), so a box made for text that arrives
+        // later keeps the height it was created with: fitting "" would collapse it to two pixels and the text set
+        // afterwards would never be drawn at all (it stays inside the box). Seen on the start plate's players line.
+        var height = text.text.Length > 0
+            ? text.GetPreferredValues(text.text, rect.sizeDelta.x, 0f).y
+            : rect.sizeDelta.y;
         rect.sizeDelta = new Vector2(rect.sizeDelta.x, Mathf.Max(minimumHeight, Mathf.Ceil(height) + 2f));
         return text;
     }
